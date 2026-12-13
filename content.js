@@ -16,7 +16,9 @@
         modoLiquido: false,
         pomoFoco: 25,
         pomoCurta: 5,
-        pomoLonga: 15
+        pomoLonga: 15,
+        pomoAutoStart: false,
+        pomoIntervaloLonga: 4
     });
     const DEFAULT_POS = Object.freeze({ left: null, top: null, travado: false });
     const STATUS_VALIDOS = new Set(['acerto', 'erro', 'indefinido']);
@@ -25,7 +27,10 @@
     const META_MAX = 10000;
     const POMO_MIN = 1;
     const POMO_MAX = 180;
+    const POMO_INTERVALO_MIN = 1;
+    const POMO_INTERVALO_MAX = 12;
     const MAX_MATERIA_LEN = 60;
+    const TITULO_ALERTA_ABA = '⏰ Tempo esgotado! | PomoTec';
 
     let dataSelecionada = new Date();
     dataSelecionada.setHours(0, 0, 0, 0);
@@ -171,7 +176,14 @@
             modoLiquido: Boolean(bruto.modoLiquido),
             pomoFoco: validarInteiroNoIntervalo(bruto.pomoFoco, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoFoco),
             pomoCurta: validarInteiroNoIntervalo(bruto.pomoCurta, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoCurta),
-            pomoLonga: validarInteiroNoIntervalo(bruto.pomoLonga, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoLonga)
+            pomoLonga: validarInteiroNoIntervalo(bruto.pomoLonga, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoLonga),
+            pomoAutoStart: Boolean(bruto.pomoAutoStart),
+            pomoIntervaloLonga: validarInteiroNoIntervalo(
+                bruto.pomoIntervaloLonga,
+                POMO_INTERVALO_MIN,
+                POMO_INTERVALO_MAX,
+                DEFAULT_CONFIG.pomoIntervaloLonga
+            )
         };
     }
 
@@ -183,7 +195,14 @@
             modoLiquido: Boolean(cfg.modoLiquido),
             pomoFoco: validarInteiroNoIntervalo(cfg.pomoFoco, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoFoco),
             pomoCurta: validarInteiroNoIntervalo(cfg.pomoCurta, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoCurta),
-            pomoLonga: validarInteiroNoIntervalo(cfg.pomoLonga, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoLonga)
+            pomoLonga: validarInteiroNoIntervalo(cfg.pomoLonga, POMO_MIN, POMO_MAX, DEFAULT_CONFIG.pomoLonga),
+            pomoAutoStart: Boolean(cfg.pomoAutoStart),
+            pomoIntervaloLonga: validarInteiroNoIntervalo(
+                cfg.pomoIntervaloLonga,
+                POMO_INTERVALO_MIN,
+                POMO_INTERVALO_MAX,
+                DEFAULT_CONFIG.pomoIntervaloLonga
+            )
         });
     }
 
@@ -222,23 +241,30 @@
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
             const ctx = new AudioCtx();
-            [0, 0.22].forEach(offset => {
+            const notas = [
+                { freq: 523, inicio: 0.00, duracao: 0.24 },
+                { freq: 659, inicio: 0.18, duracao: 0.24 },
+                { freq: 784, inicio: 0.36, duracao: 0.38 }
+            ];
+            const base = ctx.currentTime;
+            notas.forEach(({ freq, inicio, duracao }) => {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
-                gain.gain.setValueAtTime(0.12, ctx.currentTime + offset);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+                osc.frequency.setValueAtTime(freq, base + inicio);
+                gain.gain.setValueAtTime(0.0001, base + inicio);
+                gain.gain.linearRampToValueAtTime(0.11, base + inicio + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, base + inicio + duracao);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + offset);
-                osc.stop(ctx.currentTime + offset + 0.18);
+                osc.start(base + inicio);
+                osc.stop(base + inicio + duracao + 0.02);
             });
             setTimeout(() => {
                 if (typeof ctx.close === 'function') {
                     ctx.close().catch(() => {});
                 }
-            }, 600);
+            }, 1000);
         } catch (e) {
             // Silencioso caso o navegador bloqueie áudio
         }
@@ -352,6 +378,9 @@
             --tec-filtro-ativo-bg: #005a9c;
             --tec-filtro-ativo-hover: #00467a;
             --tec-filtro-ativo-border: #005a9c;
+            --tec-pausa-toast-bg: #fef3c7;
+            --tec-pausa-toast-text: #92400e;
+            --tec-pausa-toast-border: #fcd34d;
 
             position: fixed;
             bottom: 20px;
@@ -395,6 +424,9 @@
             --tec-filtro-ativo-bg: #0369a1;
             --tec-filtro-ativo-hover: #0284c7;
             --tec-filtro-ativo-border: #38bdf8;
+            --tec-pausa-toast-bg: rgba(245, 158, 11, 0.16);
+            --tec-pausa-toast-text: #fcd34d;
+            --tec-pausa-toast-border: rgba(251, 191, 36, 0.35);
         }
         #tec-widget-painel.arrastando {
             box-shadow: 0 14px 32px rgba(0, 90, 156, 0.32);
@@ -777,7 +809,102 @@
         .tec-pomo-ciclos {
             font-size: 11.5px;
             color: var(--tec-muted);
+            margin-bottom: 8px;
+        }
+        .tec-pomo-auto-row {
+            text-align: left;
             margin-bottom: 10px;
+        }
+
+        /* Animações e toast de conclusão de ciclo Pomodoro */
+        @keyframes tec-pulso-foco {
+            0%, 100% {
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18), 0 0 0 0 rgba(22, 163, 74, 0.55);
+                border-color: #16a34a;
+            }
+            50% {
+                box-shadow: 0 8px 28px rgba(22, 163, 74, 0.32), 0 0 0 5px rgba(34, 197, 94, 0.28);
+                border-color: #22c55e;
+            }
+        }
+        @keyframes tec-pulso-pausa {
+            0%, 100% {
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18), 0 0 0 0 rgba(217, 119, 6, 0.55);
+                border-color: #d97706;
+            }
+            50% {
+                box-shadow: 0 8px 28px rgba(245, 158, 11, 0.34), 0 0 0 5px rgba(245, 158, 11, 0.28);
+                border-color: #f59e0b;
+            }
+        }
+        @keyframes tec-card-pulso-foco {
+            0%, 100% {
+                border-color: #16a34a;
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35);
+            }
+            50% {
+                border-color: #22c55e;
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+            }
+        }
+        @keyframes tec-card-pulso-pausa {
+            0%, 100% {
+                border-color: #d97706;
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+            }
+            50% {
+                border-color: #f59e0b;
+                box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+            }
+        }
+        @keyframes tec-tempo-pulso {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes tec-toast-entrar {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #tec-widget-painel.tec-alerta-foco {
+            animation: tec-pulso-foco 1s ease-in-out 3;
+        }
+        #tec-widget-painel.tec-alerta-pausa {
+            animation: tec-pulso-pausa 1s ease-in-out 3;
+        }
+        .tec-pomo-display-card.tec-pomo-pulso-foco {
+            animation: tec-card-pulso-foco 1s ease-in-out 3;
+        }
+        .tec-pomo-display-card.tec-pomo-pulso-pausa {
+            animation: tec-card-pulso-pausa 1s ease-in-out 3;
+        }
+        .tec-pomo-display-card.tec-pomo-pulso-foco #tec-pomo-tempo,
+        .tec-pomo-display-card.tec-pomo-pulso-pausa #tec-pomo-tempo {
+            animation: tec-tempo-pulso 1s ease-in-out 3;
+        }
+        #tec-pomo-toast {
+            display: none;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+        #tec-pomo-toast.visivel {
+            display: block;
+            animation: tec-toast-entrar 0.22s ease;
+        }
+        #tec-pomo-toast.tec-toast-foco {
+            background: var(--tec-acerto-bg);
+            color: var(--tec-acerto-text);
+            border-color: var(--tec-meta-done-border);
+        }
+        #tec-pomo-toast.tec-toast-pausa {
+            background: var(--tec-pausa-toast-bg);
+            color: var(--tec-pausa-toast-text);
+            border-color: var(--tec-pausa-toast-border);
         }
 
         /* Botões rodapé */
@@ -841,6 +968,7 @@
             ])
         ]),
         criarElemento('div', { id: 'tec-painel-corpo' }, [
+            criarElemento('div', { id: 'tec-pomo-toast', role: 'status', 'aria-live': 'polite' }),
             // TELA 1: DESEMPENHO
             criarElemento('div', { id: 'tec-view-stats' }, [
                 criarElemento('div', { className: 'tec-nav-data' }, [
@@ -922,13 +1050,24 @@
                     criarElemento('button', { type: 'button', className: 'tec-pomo-mode-btn', dataset: { modo: 'curta' }, text: 'Pausa' }),
                     criarElemento('button', { type: 'button', className: 'tec-pomo-mode-btn', dataset: { modo: 'longa' }, text: 'Longa' })
                 ]),
-                criarElemento('div', { className: 'tec-pomo-display-card' }, [
+                criarElemento('div', { className: 'tec-pomo-display-card', id: 'tec-pomo-display-card' }, [
                     criarElemento('div', { id: 'tec-pomo-tempo', title: 'Clique para editar os minutos', text: '25:00' }),
                     criarElemento('div', { className: 'tec-pomo-dica', text: 'Clique no tempo para ajustar' })
                 ]),
                 criarElemento('div', { className: 'tec-pomo-ciclos' }, [
                     'Pomodoros concluídos hoje: ',
                     criarElemento('strong', { id: 'tec-pomo-hoje', style: { color: 'var(--tec-accent)' }, text: '0' })
+                ]),
+                criarElemento('div', {
+                    id: 'tec-btn-pomo-auto',
+                    className: 'tec-liq-toggle-row tec-pomo-auto-row',
+                    role: 'switch',
+                    'aria-checked': 'false',
+                    tabindex: '0',
+                    title: 'Inicia automaticamente o próximo ciclo após 2 segundos'
+                }, [
+                    criarElemento('span', { text: '🔄 Auto-iniciar ciclos' }),
+                    criarElemento('span', { id: 'tec-pomo-auto-pill', className: 'tec-liq-pill', text: 'OFF' })
                 ]),
                 criarElemento('div', { className: 'tec-rodape-btns' }, [
                     criarElemento('button', { id: 'tec-pomo-start', type: 'button', className: 'tec-btn tec-btn-primario', text: 'Iniciar' }),
@@ -980,8 +1119,12 @@
 
     // Referências Pomodoro
     const btnsPomoModo = Array.from(painel.querySelectorAll('.tec-pomo-mode-btn'));
+    const pomoToast = painel.querySelector('#tec-pomo-toast');
+    const pomoDisplayCard = painel.querySelector('#tec-pomo-display-card');
     const displayPomo = painel.querySelector('#tec-pomo-tempo');
     const spanPomoHoje = painel.querySelector('#tec-pomo-hoje');
+    const btnPomoAuto = painel.querySelector('#tec-btn-pomo-auto');
+    const pillPomoAuto = painel.querySelector('#tec-pomo-auto-pill');
     const btnPomoStart = painel.querySelector('#tec-pomo-start');
     const btnPomoReset = painel.querySelector('#tec-pomo-reset');
 
@@ -1059,6 +1202,129 @@
     let pomoSegundos = config.pomoFoco * 60;
     let pomoRodando = false;
     let pomoInterval = null;
+    let pomoAutoStartTimeout = null;
+    let pomoPulsoTimeout = null;
+    let pomoToastTimeout = null;
+    let tituloAlertaTimeout = null;
+    let tituloOriginalAba = null;
+
+    function aplicarPomoAutoUI() {
+        pillPomoAuto.textContent = config.pomoAutoStart ? 'ON' : 'OFF';
+        pillPomoAuto.classList.toggle('on', config.pomoAutoStart);
+        btnPomoAuto.setAttribute('aria-checked', String(config.pomoAutoStart));
+    }
+    aplicarPomoAutoUI();
+
+    function cancelarAutoStartPomo() {
+        if (pomoAutoStartTimeout !== null) {
+            clearTimeout(pomoAutoStartTimeout);
+            pomoAutoStartTimeout = null;
+        }
+    }
+
+    function alternarPomoAutoStart() {
+        config.pomoAutoStart = !config.pomoAutoStart;
+        if (!config.pomoAutoStart) {
+            cancelarAutoStartPomo();
+        }
+        salvarConfig(config);
+        aplicarPomoAutoUI();
+    }
+
+    btnPomoAuto.addEventListener('click', alternarPomoAutoStart);
+    btnPomoAuto.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            alternarPomoAutoStart();
+        }
+    });
+
+    function restaurarTituloAba() {
+        if (tituloAlertaTimeout !== null) {
+            clearTimeout(tituloAlertaTimeout);
+            tituloAlertaTimeout = null;
+        }
+        window.removeEventListener('pointerdown', restaurarTituloAba, true);
+        window.removeEventListener('keydown', restaurarTituloAba, true);
+        window.removeEventListener('focus', restaurarTituloAba);
+        document.removeEventListener('visibilitychange', aoMudarVisibilidadeAba);
+
+        if (tituloOriginalAba !== null) {
+            if (document.title === TITULO_ALERTA_ABA) {
+                document.title = tituloOriginalAba;
+            }
+            tituloOriginalAba = null;
+        }
+    }
+
+    function aoMudarVisibilidadeAba() {
+        if (!document.hidden) {
+            restaurarTituloAba();
+        }
+    }
+
+    function alertarTituloAba() {
+        if (tituloOriginalAba === null && document.title !== TITULO_ALERTA_ABA) {
+            tituloOriginalAba = document.title;
+        }
+        if (tituloAlertaTimeout !== null) {
+            clearTimeout(tituloAlertaTimeout);
+            tituloAlertaTimeout = null;
+        }
+        document.title = TITULO_ALERTA_ABA;
+
+        window.removeEventListener('pointerdown', restaurarTituloAba, true);
+        window.removeEventListener('keydown', restaurarTituloAba, true);
+        window.removeEventListener('focus', restaurarTituloAba);
+        document.removeEventListener('visibilitychange', aoMudarVisibilidadeAba);
+
+        window.addEventListener('pointerdown', restaurarTituloAba, true);
+        window.addEventListener('keydown', restaurarTituloAba, true);
+        window.addEventListener('focus', restaurarTituloAba);
+        document.addEventListener('visibilitychange', aoMudarVisibilidadeAba);
+
+        tituloAlertaTimeout = setTimeout(restaurarTituloAba, 5000);
+    }
+
+    function exibirToastPomo(tipo, mensagem) {
+        if (pomoToastTimeout !== null) {
+            clearTimeout(pomoToastTimeout);
+            pomoToastTimeout = null;
+        }
+        pomoToast.classList.remove('visivel', 'tec-toast-foco', 'tec-toast-pausa');
+        void pomoToast.offsetWidth;
+        pomoToast.textContent = mensagem;
+        pomoToast.classList.add('visivel', tipo === 'foco' ? 'tec-toast-foco' : 'tec-toast-pausa');
+
+        pomoToastTimeout = setTimeout(() => {
+            pomoToast.classList.remove('visivel', 'tec-toast-foco', 'tec-toast-pausa');
+            pomoToastTimeout = null;
+        }, 4000);
+    }
+
+    function dispararEfeitoFimCiclo(tipo, mensagem) {
+        if (pomoPulsoTimeout !== null) {
+            clearTimeout(pomoPulsoTimeout);
+            pomoPulsoTimeout = null;
+        }
+        painel.classList.remove('tec-alerta-foco', 'tec-alerta-pausa');
+        pomoDisplayCard.classList.remove('tec-pomo-pulso-foco', 'tec-pomo-pulso-pausa');
+        void painel.offsetWidth;
+
+        const classePainel = tipo === 'foco' ? 'tec-alerta-foco' : 'tec-alerta-pausa';
+        const classeCard = tipo === 'foco' ? 'tec-pomo-pulso-foco' : 'tec-pomo-pulso-pausa';
+        painel.classList.add(classePainel);
+        pomoDisplayCard.classList.add(classeCard);
+
+        pomoPulsoTimeout = setTimeout(() => {
+            painel.classList.remove('tec-alerta-foco', 'tec-alerta-pausa');
+            pomoDisplayCard.classList.remove('tec-pomo-pulso-foco', 'tec-pomo-pulso-pausa');
+            pomoPulsoTimeout = null;
+        }, 3000);
+
+        exibirToastPomo(tipo, mensagem);
+        alertarTituloAba();
+    }
 
     function duracaoModoAtual() {
         if (pomoModo === 'foco') return config.pomoFoco * 60;
@@ -1074,6 +1340,7 @@
     }
 
     function pausarPomo() {
+        cancelarAutoStartPomo();
         pomoRodando = false;
         clearInterval(pomoInterval);
         pomoInterval = null;
@@ -1090,14 +1357,49 @@
         atualizarDisplayPomo();
     }
 
-    btnsPomoModo.forEach(btn => {
-        btn.addEventListener('click', () => selecionarModoPomo(btn.dataset.modo));
-    });
+    function concluirCicloPomo() {
+        const modoConcluido = pomoModo;
+        pausarPomo();
+        tocarAlertaSonoro();
 
-    btnPomoStart.addEventListener('click', () => {
-        if (pomoRodando) {
-            pausarPomo();
-            return;
+        let proximoModo;
+        let tipoEfeito;
+        let mensagemToast;
+
+        if (modoConcluido === 'foco') {
+            const totalHoje = incrementarPomoHoje();
+            spanPomoHoje.textContent = String(totalHoje);
+            const intervaloLonga = config.pomoIntervaloLonga > 0 ? config.pomoIntervaloLonga : 4;
+            const ehPausaLonga = totalHoje % intervaloLonga === 0;
+            proximoModo = ehPausaLonga ? 'longa' : 'curta';
+            tipoEfeito = 'foco';
+            mensagemToast = ehPausaLonga
+                ? '🎉 Foco concluído! Hora da pausa longa.'
+                : '🎉 Foco concluído! Hora da pausa.';
+        } else {
+            proximoModo = 'foco';
+            tipoEfeito = 'pausa';
+            mensagemToast = '⚡ Pausa encerrada! Hora de focar.';
+        }
+
+        dispararEfeitoFimCiclo(tipoEfeito, mensagemToast);
+        selecionarModoPomo(proximoModo);
+
+        if (config.pomoAutoStart) {
+            pomoAutoStartTimeout = setTimeout(() => {
+                pomoAutoStartTimeout = null;
+                if (config.pomoAutoStart && !pomoRodando) {
+                    iniciarPomo();
+                }
+            }, 2000);
+        }
+    }
+
+    function iniciarPomo() {
+        cancelarAutoStartPomo();
+        if (pomoRodando) return;
+        if (pomoSegundos <= 0) {
+            pomoSegundos = duracaoModoAtual();
         }
         pomoRodando = true;
         btnPomoStart.textContent = 'Pausar';
@@ -1108,16 +1410,21 @@
             atualizarDisplayPomo();
 
             if (pomoSegundos <= 0) {
-                pausarPomo();
-                tocarAlertaSonoro();
-                if (pomoModo === 'foco') {
-                    const totalHoje = incrementarPomoHoje();
-                    spanPomoHoje.textContent = totalHoje;
-                }
-                pomoSegundos = duracaoModoAtual();
-                atualizarDisplayPomo();
+                concluirCicloPomo();
             }
         }, 1000);
+    }
+
+    btnsPomoModo.forEach(btn => {
+        btn.addEventListener('click', () => selecionarModoPomo(btn.dataset.modo));
+    });
+
+    btnPomoStart.addEventListener('click', () => {
+        if (pomoRodando) {
+            pausarPomo();
+            return;
+        }
+        iniciarPomo();
     });
 
     btnPomoReset.addEventListener('click', () => {
@@ -1128,6 +1435,7 @@
 
     displayPomo.addEventListener('click', () => {
         if (pomoRodando) return;
+        cancelarAutoStartPomo();
         const atualMin = Math.round(duracaoModoAtual() / 60);
         const novo = prompt(`Minutos para o modo "${pomoModo}" (${POMO_MIN} a ${POMO_MAX}):`, String(atualMin));
         if (novo === null) return;
