@@ -24,7 +24,8 @@ Acompanhe suas questões por horário, meta diária, pontuação líquida e rend
 
 ## 📸 Prévia
 
-<!-- Adicione aqui os prints da extensão -->
+<img width="280" height="429" alt="image" src="https://github.com/user-attachments/assets/4c3bdf6b-87c0-4f78-8e49-85105f617d39" />
+
 
 ---
 
