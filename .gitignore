@@ -1,0 +1,31 @@
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+*.pem
+*.key
+
+# Pacotes e builds da extensão
+*.zip
+*.crx
+dist/
+build/
+
+# Logs
+*.log
+
+# Arquivos de geradores de favicon não referenciados no manifest.json
+favicon.ico
+favicon.svg
+site.webmanifest
+apple-touch-icon.png

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "PomoTec - Desempenho & Pomodoro",
+  "version": "1.0",
+  "description": "Contador de questões por hora, meta diária, modo líquido, resumo por matéria e Pomodoro no Tec Concursos.",
+  "icons": {
+    "16": "favicon-96x96.png",
+    "48": "favicon-96x96.png",
+    "128": "web-app-manifest-192x192.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "favicon-96x96.png",
+      "48": "favicon-96x96.png",
+      "128": "web-app-manifest-192x192.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tecconcursos.com.br/*",
+        "https://tecconcursos.com.br/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
