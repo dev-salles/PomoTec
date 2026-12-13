@@ -11,8 +11,8 @@ Acompanhe suas questões por horário, meta diária, pontuação líquida e rend
 
 ## ✨ Funcionalidades
 
-- **⏱️ Contador por faixa de horário:** captura automaticamente suas respostas (por clique ou tecla `Enter`), exibe total de questões, acertos, erros e aproveitamento dentro do intervalo escolhido, com atalho **Última 1h** e botão **Zerar dia** para limpar apenas a data selecionada.
-- **🎯 Meta diária com barra de progresso:** defina sua meta diária clicando no contador (padrão de `50` questões, ajustável entre `1` e `10.000`) e acompanhe o percentual com uma barra de progresso no topo do painel que destaca quando a meta é concluída.
+- **⏱️ Contador por faixa de horário e filtros rápidos:** captura automaticamente suas respostas (por clique ou tecla `Enter`), exibe total de questões, acertos, erros e aproveitamento dentro do intervalo escolhido, com filtros rápidos **Dia todo** (`00:00`–`23:59`) e **Última 1h** com destaque visual do filtro ativo, além do botão **Zerar dia** para limpar apenas a data selecionada.
+- **🎯 Meta diária com barra de progresso:** bloco visual dedicado dentro do card de resumo com contador clicável (`X/Y ✏️`, padrão de `50` questões, ajustável entre `1` e `10.000`), badge de porcentagem e barra de progresso animada com gradiente que muda para verde (`✓ 100%` / `Meta batida! 🎉`) ao concluir a meta.
 - **⚖️ Modo Questões Líquidas (estilo Cebraspe):** ative em um clique o cálculo onde 1 erro anula 1 acerto (`acertos - erros`), atualizando automaticamente a pontuação líquida e o percentual de aproveitamento geral e por disciplina.
 - **📚 Resumo por matéria:** lista expansível que agrupa as questões respondidas no período por disciplina detectada na página, ordenadas por volume, com acertos/total (ou pontos líquidos) e aproveitamento individual.
 - **📅 Histórico por dia:** navegue livremente entre dias anteriores (`◀` / `▶`) para revisar seu desempenho passado e clique na data para retornar instantaneamente para **Hoje**.

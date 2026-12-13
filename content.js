@@ -346,6 +346,12 @@
             --tec-bar-bg: #e2e8f0;
             --tec-liq-bg: #eff6ff;
             --tec-liq-border: #bfdbfe;
+            --tec-meta-bg: #ffffff;
+            --tec-meta-bar-fill: linear-gradient(90deg, #005a9c, #0ea5e9);
+            --tec-meta-done-border: rgba(22, 163, 74, 0.32);
+            --tec-filtro-ativo-bg: #005a9c;
+            --tec-filtro-ativo-hover: #00467a;
+            --tec-filtro-ativo-border: #005a9c;
 
             position: fixed;
             bottom: 20px;
@@ -383,6 +389,12 @@
             --tec-bar-bg: #334155;
             --tec-liq-bg: rgba(56, 189, 248, 0.12);
             --tec-liq-border: rgba(56, 189, 248, 0.35);
+            --tec-meta-bg: rgba(15, 23, 42, 0.55);
+            --tec-meta-bar-fill: linear-gradient(90deg, #0284c7, #38bdf8);
+            --tec-meta-done-border: rgba(74, 222, 128, 0.35);
+            --tec-filtro-ativo-bg: #0369a1;
+            --tec-filtro-ativo-hover: #0284c7;
+            --tec-filtro-ativo-border: #38bdf8;
         }
         #tec-widget-painel.arrastando {
             box-shadow: 0 14px 32px rgba(0, 90, 156, 0.32);
@@ -441,21 +453,6 @@
             background: #ffffff;
             color: #005a9c;
         }
-
-        /* Barra de progresso da meta */
-        .tec-meta-barra-wrap {
-            width: 100%;
-            height: 5px;
-            background: var(--tec-bar-bg);
-            overflow: hidden;
-        }
-        #tec-meta-barra-fill {
-            height: 100%;
-            width: 0%;
-            background: #0073c6;
-            transition: width 0.35s ease, background 0.35s ease;
-        }
-        #tec-meta-barra-fill.concluida { background: #16a34a; }
 
         #tec-painel-corpo { padding: 11px 12px 12px; }
 
@@ -537,21 +534,93 @@
             font-weight: 700;
             color: var(--tec-accent);
         }
-        .tec-meta-info {
+        /* Bloco dedicado da Meta Diária */
+        .tec-meta-bloco {
+            background: var(--tec-meta-bg);
+            border: 1px solid var(--tec-border-soft);
+            border-radius: 7px;
+            padding: 7px 8px;
+            margin-bottom: 8px;
+        }
+        .tec-meta-topo {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11px;
-            color: var(--tec-muted);
-            margin-bottom: 8px;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .tec-meta-titulo {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--tec-text);
+            white-space: nowrap;
+        }
+        .tec-meta-controles {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
         #tec-meta-editar {
+            background: transparent;
+            border: none;
+            padding: 1px 4px;
+            border-radius: 4px;
             cursor: pointer;
-            text-decoration: underline;
-            text-decoration-style: dotted;
             color: var(--tec-accent);
+            font-family: inherit;
+            font-size: 11px;
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            transition: background 0.15s ease;
         }
+        #tec-meta-editar:hover {
+            background: var(--tec-liq-bg);
+        }
+        .tec-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            background: var(--tec-liq-bg);
+            color: var(--tec-accent);
+            border: 1px solid var(--tec-liq-border);
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+        .tec-meta-badge.concluida {
+            background: var(--tec-acerto-bg);
+            color: var(--tec-acerto-text);
+            border-color: var(--tec-meta-done-border);
+        }
+        .tec-meta-barra-wrap {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--tec-bar-bg);
+            overflow: hidden;
+        }
+        #tec-meta-barra-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--tec-meta-bar-fill);
+            transition: width 0.35s ease, background 0.35s ease;
+        }
+        #tec-meta-barra-fill.concluida {
+            background: linear-gradient(90deg, #16a34a, #4ade80);
+        }
+        #tec-meta-status {
+            display: none;
+            margin-top: 4px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--tec-acerto-text);
+            text-align: right;
+        }
+        #tec-meta-status.visivel { display: block; }
         .tec-badges { display: flex; gap: 8px; }
         .tec-badge {
             flex: 1;
@@ -712,6 +781,11 @@
         }
 
         /* Botões rodapé */
+        .tec-filtros-rapidos {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
         .tec-rodape-btns { display: flex; gap: 8px; }
         .tec-btn {
             flex: 1;
@@ -721,7 +795,7 @@
             cursor: pointer;
             font-size: 12px;
             font-weight: 600;
-            transition: background 0.15s;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
         .tec-btn-primario { background: #005a9c; color: #ffffff; }
         .tec-btn-primario:hover { background: #00467a; }
@@ -731,6 +805,24 @@
             border: 1px solid var(--tec-border);
         }
         .tec-btn-secundario:hover { background: var(--tec-btn-sec-hover); }
+        .tec-btn-filtro {
+            background: var(--tec-btn-sec-bg);
+            color: var(--tec-btn-sec-text);
+            border: 1px solid var(--tec-border);
+            padding: 5px 8px;
+        }
+        .tec-btn-filtro:hover:not(.ativo) {
+            background: var(--tec-btn-sec-hover);
+            color: var(--tec-text);
+        }
+        .tec-btn-filtro.ativo {
+            background: var(--tec-filtro-ativo-bg);
+            color: #ffffff;
+            border-color: var(--tec-filtro-ativo-border);
+        }
+        .tec-btn-filtro.ativo:hover {
+            background: var(--tec-filtro-ativo-hover);
+        }
     `;
     document.head.appendChild(style);
 
@@ -747,9 +839,6 @@
                 criarElemento('button', { id: 'tec-btn-trava', type: 'button', className: 'tec-icon-btn', title: 'Fixar/Liberar posição', text: '🔓' }),
                 criarElemento('button', { id: 'tec-btn-min', type: 'button', className: 'tec-icon-btn', title: 'Minimizar/Expandir', text: '—' })
             ])
-        ]),
-        criarElemento('div', { className: 'tec-meta-barra-wrap', title: 'Progresso da meta diária' }, [
-            criarElemento('div', { id: 'tec-meta-barra-fill' })
         ]),
         criarElemento('div', { id: 'tec-painel-corpo' }, [
             // TELA 1: DESEMPENHO
@@ -775,12 +864,18 @@
                             criarElemento('strong', { id: 'tec-perc-qtd', className: 'tec-valor-principal', style: { marginLeft: '4px' }, text: '0%' })
                         ])
                     ]),
-                    criarElemento('div', { className: 'tec-meta-info' }, [
-                        criarElemento('span', null, [
-                            'Meta do dia: ',
-                            criarElemento('span', { id: 'tec-meta-editar', title: 'Clique para alterar a meta', text: '0/50' })
+                    criarElemento('div', { className: 'tec-meta-bloco', title: 'Progresso da meta diária' }, [
+                        criarElemento('div', { className: 'tec-meta-topo' }, [
+                            criarElemento('span', { className: 'tec-meta-titulo', text: '🎯 Meta do dia' }),
+                            criarElemento('div', { className: 'tec-meta-controles' }, [
+                                criarElemento('button', { id: 'tec-meta-editar', type: 'button', title: 'Clique para alterar a meta diária', text: '0/50 ✏️' }),
+                                criarElemento('span', { id: 'tec-meta-perc', className: 'tec-meta-badge', text: '0%' })
+                            ])
                         ]),
-                        criarElemento('span', { id: 'tec-meta-perc', text: '0%' })
+                        criarElemento('div', { className: 'tec-meta-barra-wrap' }, [
+                            criarElemento('div', { id: 'tec-meta-barra-fill' })
+                        ]),
+                        criarElemento('div', { id: 'tec-meta-status', text: 'Meta batida! 🎉' })
                     ]),
                     criarElemento('div', { className: 'tec-badges' }, [
                         criarElemento('div', { className: 'tec-badge tec-badge-acerto' }, [
@@ -812,8 +907,11 @@
                     ]),
                     criarElemento('div', { id: 'tec-materias-lista' })
                 ]),
+                criarElemento('div', { className: 'tec-filtros-rapidos' }, [
+                    criarElemento('button', { id: 'tec-btn-dia-todo', type: 'button', className: 'tec-btn tec-btn-filtro ativo', title: 'Mostrar todas as questões do dia (00:00–23:59)', text: 'Dia todo' }),
+                    criarElemento('button', { id: 'tec-btn-agora', type: 'button', className: 'tec-btn tec-btn-filtro', title: 'Filtrar questões da última 1 hora', text: 'Última 1h' })
+                ]),
                 criarElemento('div', { className: 'tec-rodape-btns' }, [
-                    criarElemento('button', { id: 'tec-btn-agora', type: 'button', className: 'tec-btn tec-btn-primario', text: 'Última 1h' }),
                     criarElemento('button', { id: 'tec-btn-limpar', type: 'button', className: 'tec-btn tec-btn-secundario', text: 'Zerar dia' })
                 ])
             ]),
@@ -857,6 +955,7 @@
     const barraMeta = painel.querySelector('#tec-meta-barra-fill');
     const spanMetaEditar = painel.querySelector('#tec-meta-editar');
     const spanMetaPerc = painel.querySelector('#tec-meta-perc');
+    const divMetaStatus = painel.querySelector('#tec-meta-status');
     const btnDataAnt = painel.querySelector('#tec-data-ant');
     const btnDataProx = painel.querySelector('#tec-data-prox');
     const labelData = painel.querySelector('#tec-data-label');
@@ -875,6 +974,7 @@
     const listaMaterias = painel.querySelector('#tec-materias-lista');
     const spanMateriasQtd = painel.querySelector('#tec-materias-qtd');
     const setaMaterias = painel.querySelector('#tec-materias-seta');
+    const btnDiaTodo = painel.querySelector('#tec-btn-dia-todo');
     const btnAgora = painel.querySelector('#tec-btn-agora');
     const btnLimpar = painel.querySelector('#tec-btn-limpar');
 
@@ -887,6 +987,25 @@
 
     let config = carregarConfig();
     let telaAtual = 'stats'; // 'stats' ou 'pomo'
+    let filtroRapidoAtivo = 'dia'; // 'dia' | 'hora' | 'personalizado'
+
+    function atualizarEstadoFiltrosRapidos() {
+        const ehDiaTodo = inputIni.value === '00:00' && inputFim.value === '23:59';
+        if (ehDiaTodo) {
+            filtroRapidoAtivo = 'dia';
+        } else if (filtroRapidoAtivo === 'dia') {
+            filtroRapidoAtivo = 'personalizado';
+        } else if (filtroRapidoAtivo === 'hora' && !ehHoje(dataSelecionada)) {
+            filtroRapidoAtivo = 'personalizado';
+        }
+
+        const diaAtivo = filtroRapidoAtivo === 'dia';
+        const horaAtivo = filtroRapidoAtivo === 'hora';
+        btnDiaTodo.classList.toggle('ativo', diaAtivo);
+        btnAgora.classList.toggle('ativo', horaAtivo);
+        btnDiaTodo.setAttribute('aria-pressed', String(diaAtivo));
+        btnAgora.setAttribute('aria-pressed', String(horaAtivo));
+    }
 
     // Tema Claro/Escuro
     function aplicarTema() {
@@ -1131,12 +1250,18 @@
         const registrosDia = registros.filter(item => item.ts >= inicioDia && item.ts <= fimDia);
         const totalDia = registrosDia.length;
         const meta = config.meta > 0 ? config.meta : 50;
-        const percMeta = Math.min(100, Math.round((totalDia / meta) * 100));
+        const metaAtingida = totalDia >= meta;
+        const percMeta = metaAtingida ? 100 : Math.min(99, Math.floor((totalDia / meta) * 100));
 
-        spanMetaEditar.textContent = `${totalDia}/${meta}`;
-        spanMetaPerc.textContent = `${percMeta}%`;
+        spanMetaEditar.textContent = `${totalDia}/${meta} ✏️`;
+        spanMetaPerc.textContent = metaAtingida ? '✓ 100%' : `${percMeta}%`;
+        spanMetaPerc.title = metaAtingida ? 'Meta batida! 🎉' : `Progresso da meta diária (${percMeta}%)`;
+        spanMetaPerc.classList.toggle('concluida', metaAtingida);
         barraMeta.style.width = `${percMeta}%`;
-        barraMeta.classList.toggle('concluida', totalDia >= meta);
+        barraMeta.classList.toggle('concluida', metaAtingida);
+        divMetaStatus.classList.toggle('visivel', metaAtingida);
+
+        atualizarEstadoFiltrosRapidos();
 
         // Filtro por horário
         const [hIni, mIni] = parseHorario(inputIni.value, 0, 0);
@@ -1301,12 +1426,25 @@
         }
     }, true);
 
-    inputIni.addEventListener('change', atualizarContagem);
-    inputFim.addEventListener('change', atualizarContagem);
+    function aoAlterarHorarioManual() {
+        filtroRapidoAtivo = (inputIni.value === '00:00' && inputFim.value === '23:59') ? 'dia' : 'personalizado';
+        atualizarContagem();
+    }
+
+    inputIni.addEventListener('change', aoAlterarHorarioManual);
+    inputFim.addEventListener('change', aoAlterarHorarioManual);
+
+    btnDiaTodo.addEventListener('click', () => {
+        filtroRapidoAtivo = 'dia';
+        inputIni.value = '00:00';
+        inputFim.value = '23:59';
+        atualizarContagem();
+    });
 
     btnAgora.addEventListener('click', () => {
         dataSelecionada = new Date();
         dataSelecionada.setHours(0, 0, 0, 0);
+        filtroRapidoAtivo = 'hora';
         inputIni.value = formatarHoraAtual(-1);
         inputFim.value = formatarHoraAtual(0);
         atualizarContagem();
