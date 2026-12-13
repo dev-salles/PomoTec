@@ -88,4 +88,4 @@ Contribuições são muito bem-vindas! Se encontrar algum bug, mudança nos sele
 1. Abra uma **Issue** descrevendo o problema ou sugestão.
 2. Ou envie um **Pull Request** com a melhoria proposta.
 
-> **Aviso Legal:** Este é um projeto independente e de código aberto desenvolvido de fã para concurseiros, **sem qualquer vínculo, afiliação ou endosso oficial do Tec Concursos**. Todos os nomes e marcas pertencem aos seus respectivos proprietários.
+> **Aviso Legal:** Este é um projeto independente e de código aberto desenvolvido de um concurseiro para concurseiros, **sem qualquer vínculo, afiliação ou endosso oficial do Tec Concursos**. Todos os nomes e marcas pertencem aos seus respectivos proprietários.
