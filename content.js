@@ -31,6 +31,8 @@
     const POMO_INTERVALO_MAX = 12;
     const MAX_MATERIA_LEN = 60;
     const TITULO_ALERTA_ABA = '⏰ Tempo esgotado! | PomoTec';
+    const RESPOSTA_POLLING_INTERVALO_MS = 300;
+    const RESPOSTA_POLLING_LIMITE_MS = 10000;
 
     let dataSelecionada = new Date();
     dataSelecionada.setHours(0, 0, 0, 0);
@@ -315,12 +317,36 @@
         atualizarContagem();
     }
 
+    let respostaPollingInterval = null;
+
+    function cancelarPollingResposta() {
+        if (respostaPollingInterval !== null) {
+            clearInterval(respostaPollingInterval);
+            respostaPollingInterval = null;
+        }
+    }
+
     function processarResposta() {
+        cancelarPollingResposta();
+
         const materiaAtual = detectarMateria();
-        setTimeout(() => {
+        const inicio = Date.now();
+        let tempoDecorrido = 0;
+
+        respostaPollingInterval = setInterval(() => {
+            tempoDecorrido += RESPOSTA_POLLING_INTERVALO_MS;
             const status = detectarResultado();
-            salvarRegistro(status, materiaAtual);
-        }, 1000);
+
+            if (status === 'acerto' || status === 'erro') {
+                cancelarPollingResposta();
+                salvarRegistro(status, materiaAtual);
+                return;
+            }
+
+            if (tempoDecorrido >= RESPOSTA_POLLING_LIMITE_MS || (Date.now() - inicio) >= RESPOSTA_POLLING_LIMITE_MS) {
+                cancelarPollingResposta();
+            }
+        }, RESPOSTA_POLLING_INTERVALO_MS);
     }
 
     function formatarHoraAtual(offsetHoras = 0) {
